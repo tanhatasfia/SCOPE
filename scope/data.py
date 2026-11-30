@@ -20,7 +20,7 @@ def texts(path):
 def calibration_windows(tokenizer, documents, sequences=16, length=2048, seed=42):
     rng = random.Random(seed)
     windows, hashes = [], []
-    # Uniform document sampling without silently padding or reusing short documents.
+
     eligible = []
     for text in documents:
         ids = tokenizer(text, add_special_tokens=False)['input_ids']
@@ -36,7 +36,7 @@ def calibration_windows(tokenizer, documents, sequences=16, length=2048, seed=42
     return windows, sorted(set(hashes))
 
 def evaluation_windows(tokenizer, documents, length=2048, limit=None):
-    # Standard concatenated, nonoverlapping windows; final short window discarded.
+ 
     ids = tokenizer('\n\n'.join(documents), add_special_tokens=False)['input_ids']
     total = len(ids)//length
     if limit is not None:
