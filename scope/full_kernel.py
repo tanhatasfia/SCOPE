@@ -1,10 +1,4 @@
-"""Native CUDA four-slot CT kernel.
 
-Compatible with the original package's packed weights and corrected bias.
-Requires a CUDA toolkit containing nvcc, a C++ compiler, and Ninja.
-
-This implementation needs GPU validation before use in reported experiments.
-"""
 
 from functools import lru_cache
 from pathlib import Path
@@ -36,11 +30,7 @@ def extension():
 
 @torch.inference_mode()
 def linear(x, packed, scales, bias, stages=4):
-    """Apply the fixed four-slot pipeline.
-
-    `stages` is accepted for compatibility with the original CTLinear API.
-    It does not change this kernel's fixed four-slot schedule.
-    """
+    
     if x.ndim < 1:
         raise ValueError("input must have at least one dimension")
     if not x.is_cuda or x.dtype != torch.float16:
@@ -64,11 +54,7 @@ def linear(x, packed, scales, bias, stages=4):
 
 
 def install():
-    """Route the existing package's CTLinear calls to the native kernel.
-
-    Existing calibration, replacement, and optional projection fusion are reused.
-    No existing source files are edited.
-    """
+    
     kernels = importlib.import_module("scope.kernels")
     kernels.linear = linear
 
@@ -83,8 +69,7 @@ def self_test():
 
     torch.manual_seed(42)
 
-    # Exercise one group, multiple groups, ring reuse, partial output tiles,
-    # decode, prefill, and partial final token tiles.
+    
     for k in (128, 256, 640):
         for outputs in (1, 7, 19):
             layer = torch.nn.Linear(
@@ -103,7 +88,7 @@ def self_test():
                     tokens, k, device="cuda", dtype=torch.float16
                 )
 
-                # All-zero activation group.
+           
                 x[0, :128] = 0
 
                 expected = ct(x)
@@ -113,7 +98,7 @@ def self_test():
                     actual, expected, rtol=2e-3, atol=2e-3
                 )
 
-    # All-zero weight group.
+
     layer = torch.nn.Linear(
         640, 7, device="cuda", dtype=torch.float16
     )
@@ -128,7 +113,7 @@ def self_test():
         atol=2e-3,
     )
 
-    # Shared-input fusion with unequal output widths.
+  
     layers = [
         CTLinear.from_linear(
             torch.nn.Linear(
@@ -151,7 +136,7 @@ def self_test():
         actual, expected, rtol=2e-3, atol=2e-3
     )
 
-    # Nondefault stream: the extension must use the current PyTorch stream.
+  
     stream = torch.cuda.Stream()
     stream.wait_stream(torch.cuda.current_stream())
 
@@ -169,7 +154,7 @@ def self_test():
 
 @torch.inference_mode()
 def benchmark():
-    """Synthetic single-projection timing, excluding packing and compilation."""
+   
     from .core import CTLinear
 
     k, outputs = 4096, 4096
