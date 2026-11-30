@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-"""Run the existing experiment CLI with the native four-slot CUDA kernel."""
 
 import runpy
 
