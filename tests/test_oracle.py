@@ -31,8 +31,7 @@ class OracleTests(unittest.TestCase):
         np.testing.assert_array_equal(y, [[1,2,3],[1,2,3]])
 
     def test_midpoint_error_persists(self):
-        # w=x=0.5 has n=768, a_mid=640, estimated product=0.5,
-        # whereas exact normalized multiplication is 0.25.
+    
         self.assertEqual(float(product(768,768)),0.5)
         self.assertNotEqual(float(product(768,768)),0.25)
 
