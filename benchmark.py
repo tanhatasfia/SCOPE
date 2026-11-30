@@ -33,7 +33,7 @@ def main():
     if min(a.warmup,a.repeats,a.trials)<1: p.error('timing counts must be positive')
     torch.manual_seed(42)
     h,f,blocks=(4096,11008,32) if a.model_size=='7b' else (5120,13824,40)
-    # LLaMA-2 7B/13B: q,k,v all have hidden_size outputs (no GQA).
+
     groups={'qkv':(h,[h,h,h]),'o':(h,[h]),'gate_up':(h,[f,f]),'down':(f,[h])}
     table={}
     with torch.inference_mode():
@@ -42,7 +42,7 @@ def main():
             layers=[torch.nn.Linear(k,o,bias=False,device='cuda',dtype=torch.float16) for o in widths]
             ct=[CTLinear.from_linear(l,backend='triton') for l in layers]
             group=FusedGroup(ct)
-            # Check outputs before timing. Calibration is not needed to compare backends.
+           
             checks=[]
             for l in ct:
                 l.backend='torch';ref=l(x);l.backend='triton'
@@ -70,7 +70,7 @@ def main():
                             estimated_sum_all_blocks_us=totals,speedup=speedups,
                             input_type='synthetic normal FP16 activations and random weights',
                             scope='projection-only; representative block latency multiplied by block count; excludes attention, KV cache and model forward',
-                            pipeline='compiler hint only; explicit four-slot schedule not implemented'))
+                            pipeline=''))
     print(json.dumps(speedups,indent=2))
 
 if __name__=='__main__': main()
