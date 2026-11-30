@@ -1,0 +1,8 @@
+
+torch>=2.5,<3
+numpy>=1.26,<3
+transformers>=4.51,<5
+accelerate>=1.0,<2
+datasets>=3,<5
+sentencepiece>=0.2
+safetensors>=0.4
