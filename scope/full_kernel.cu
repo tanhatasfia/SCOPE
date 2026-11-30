@@ -17,16 +17,14 @@ constexpr int OUTPUTS = 4;
 constexpr int THREADS = OUTPUTS * 32;
 constexpr int GROUP_WORDS = GROUP * 11 / 32;  // 44
 
-// Each group occupies 176 bytes per output, aligned to 16 bytes.
-// Four physical shared-memory slots hold raw activation/weight tiles.
+
 template<int TM>
 struct __align__(16) SharedSlot {
     __half x[TM][GROUP];
     uint32_t w[OUTPUTS][GROUP_WORDS];
 };
 
-// The compiler decides the final physical placement of these values.
-// Check ptxas register/spill reports on the target GPU.
+
 template<int TM>
 struct RegisterSlot {
     int nx[TM][4];
@@ -338,15 +336,14 @@ void ct_four_slot_kernel(
             }
         }
 
-        // All producer threads must complete the required copy group.
+      
         __syncthreads();
 
         int encode_group = t - 1;
         int unpack_group = t - 2;
         int compute_group = t - 3;
 
-        // Unroll slot selection so register-slot indices are constant
-        // in each branch. Actual register allocation remains compiler-dependent.
+      
 #pragma unroll
         for (int slot = 0; slot < 4; ++slot) {
             if (encode_group >= 0 && encode_group < groups
@@ -367,7 +364,7 @@ void ct_four_slot_kernel(
             }
         }
 
-        // Protect shared slots before their subsequent reuse.
+    
         __syncthreads();
     }
 
@@ -459,8 +456,7 @@ torch::Tensor ct_four_slot(
         return y;
     }
 
-    // Decode: one token per CTA.
-    // Prefill: two tokens per CTA, reusing the same loaded weights.
+   
     int tokens_per_tile = M == 1 ? 1 : 2;
 
     int64_t output_tiles = (O64 + OUTPUTS - 1) / OUTPUTS;
